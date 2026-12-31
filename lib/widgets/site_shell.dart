@@ -36,7 +36,9 @@ class TinyTreatsNavbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= 960;
+    final isDesktop = width >= 920;
+    final isWideDesktop = width >= 1160;
+    final showCityPill = width >= 1080;
 
     return CustomPaint(
       painter: const HeaderWavePainter(),
@@ -45,118 +47,137 @@ class TinyTreatsNavbar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1360),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              isDesktop ? 34 : 16,
+              isWideDesktop ? 34 : (isDesktop ? 18 : 14),
               10,
-              isDesktop ? 34 : 16,
+              isWideDesktop ? 34 : (isDesktop ? 18 : 14),
               16,
             ),
             child: Row(
               children: [
                 // Brand Logo (outlined TINY + bold cocoa TREATS + mascot)
-                InkWell(
-                  onTap: () => state.navigateTo(AppPage.home),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: SmartImage(
-                          url: settings.mascotImageUrl,
-                          width: isDesktop ? 54 : 44,
-                          height: isDesktop ? 54 : 44,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                Flexible(
+                  flex: isDesktop ? 0 : 1,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: InkWell(
+                      onTap: () => state.navigateTo(AppPage.home),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          OutlinedBrandWordmark(
-                            first: settings.brandFirst,
-                            second: settings.brandSecond,
-                            fontSize: isDesktop ? 27 : 21,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: SmartImage(
+                              url: settings.mascotImageUrl,
+                              width: isWideDesktop ? 54 : 44,
+                              height: isWideDesktop ? 54 : 44,
+                            ),
                           ),
-                          const SizedBox(height: 2),
-                          Row(
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                settings.brandTagline,
-                                style: AppTypography.body(
-                                  size: isDesktop ? 9.5 : 8,
-                                  weight: FontWeight.w800,
-                                  color: AppColors.cocoaMuted,
-                                ),
+                              OutlinedBrandWordmark(
+                                first: settings.brandFirst,
+                                second: settings.brandSecond,
+                                fontSize: isWideDesktop ? 27 : 22,
                               ),
-                              const SizedBox(width: 4),
-                              const Icon(
-                                Icons.favorite_rounded,
-                                size: 10,
-                                color: AppColors.crimsonBright,
+                              const SizedBox(height: 2),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    settings.brandTagline,
+                                    style: AppTypography.body(
+                                      size: isWideDesktop ? 9.5 : 8.2,
+                                      weight: FontWeight.w800,
+                                      color: AppColors.cocoaMuted,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.favorite_rounded,
+                                    size: 10,
+                                    color: AppColors.crimsonBright,
+                                  ),
+                                ],
                               ),
                             ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
 
-                const Spacer(),
-
-                // Center navigation links (Desktop)
+                // Center navigation links (Desktop — scales cleanly without ever overflowing)
                 if (isDesktop) ...[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final page in AppPage.values)
-                        _NavLink(
-                          label: page.label,
-                          isActive: state.currentPage == page,
-                          onTap: () => state.navigateTo(page),
-                        ),
-                    ],
-                  ),
-                  const Spacer(),
-                  // Location pill
-                  InkWell(
-                    onTap: () => state.navigateTo(AppPage.visitUs),
-                    borderRadius: BorderRadius.circular(999),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 8,
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isWideDesktop ? 16 : 8,
                       ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFAF1EA),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: AppColors.blushBorder.withValues(alpha: 0.7),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final page in AppPage.values)
+                                _NavLink(
+                                  label: page.label,
+                                  isActive: state.currentPage == page,
+                                  horizontalPadding: isWideDesktop ? 14 : 9,
+                                  onTap: () => state.navigateTo(page),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.location_on_rounded,
-                            size: 16,
-                            color: AppColors.crimsonPrimary,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            settings.city,
-                            style: AppTypography.body(
-                              size: 13,
-                              weight: FontWeight.w800,
-                              color: AppColors.cocoaDark,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  // Location pill (shown when viewport has comfortable room)
+                  if (showCityPill) ...[
+                    InkWell(
+                      onTap: () => state.navigateTo(AppPage.visitUs),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFAF1EA),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.blushBorder.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              size: 16,
+                              color: AppColors.crimsonPrimary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              settings.city,
+                              style: AppTypography.body(
+                                size: 13,
+                                weight: FontWeight.w800,
+                                color: AppColors.cocoaDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   CrimsonPillButton(
                     label: settings.orderCtaLabel,
                     compact: true,
@@ -164,7 +185,8 @@ class TinyTreatsNavbar extends StatelessWidget {
                     onTap: () => state.navigateTo(AppPage.visitUs),
                   ),
                   const SizedBox(width: 10),
-                ],
+                ] else
+                  const SizedBox(width: 8),
 
                 // Cart Bag Button
                 _CartBagButton(
@@ -173,7 +195,7 @@ class TinyTreatsNavbar extends StatelessWidget {
                 ),
 
                 if (!isDesktop) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   IconButton(
                     icon: const Icon(
                       Icons.menu_rounded,
@@ -196,16 +218,18 @@ class _NavLink extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.onTap,
+    this.horizontalPadding = 14,
   });
 
   final String label;
   final bool isActive;
   final VoidCallback onTap;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
